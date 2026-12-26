@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/rickyczz/exavier/releases/download/v0.4.1/Exavier-0.4.1-Windows-x64.zip">Download for Windows x64</a></strong> ·
+  <strong><a href="https://github.com/rickyczz/exavier/raw/refs/heads/downloads/v0.4.1/Exavier-0.4.1-Windows-x64.zip">Download for Windows x64</a></strong> ·
   <a href="#install">Install</a> ·
   <a href="#features">Features</a> ·
   <a href="#privacy">Privacy</a> ·
@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/rickyczz/exavier/releases/latest"><img src="https://img.shields.io/github/v/release/rickyczz/exavier?label=release&amp;color=1679ed" alt="Latest release"></a>
-  <a href="https://github.com/rickyczz/exavier/releases"><img src="https://img.shields.io/github/downloads/rickyczz/exavier/total?color=1679ed" alt="GitHub release downloads"></a>
+  <a href="#features"><img src="https://img.shields.io/badge/features-51-1679ed" alt="51 selectable features"></a>
   <a href="#install"><img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-1679ed" alt="Windows 10 and 11 x64"></a>
   <a href="PORT.md#build-on-windows-x64"><img src="https://img.shields.io/badge/built%20with-Rust-353b45" alt="Built with Rust"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-1679ed" alt="GPL version 3 or later"></a>
@@ -48,11 +48,11 @@ Drag the island to any display or pick an anchor in **Settings → Dynamic Islan
 
 ## Install
 
-1. Download the **[Windows x64 ZIP](https://github.com/rickyczz/exavier/releases/download/v0.4.1/Exavier-0.4.1-Windows-x64.zip)**. Quit any running copy of Exavier.
+1. Download the **[Windows x64 ZIP](https://github.com/rickyczz/exavier/raw/refs/heads/downloads/v0.4.1/Exavier-0.4.1-Windows-x64.zip)**. Quit any running copy of Exavier.
 2. Extract the whole folder and run `Exavier.exe`. Keep `WebView2Loader.dll` beside it.
 3. Press `Ctrl` + `Alt` + `Space` to open the panel. To start it with Windows, turn on **Settings → General → Launch at sign-in**.
 
-Exavier runs on Windows 10 and 11 x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The portable build is unsigned. The [release page](https://github.com/rickyczz/exavier/releases/tag/v0.4.1) includes SHA-256 checksums and matching source.
+Exavier runs on Windows 10 and 11 x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The portable build is unsigned. The [release page](https://github.com/rickyczz/exavier/releases/tag/v0.4.1) links to the [SHA-256 checksums](https://github.com/rickyczz/exavier/raw/refs/heads/downloads/v0.4.1/SHA256SUMS.txt) and [matching source ZIP](https://github.com/rickyczz/exavier/raw/refs/heads/downloads/v0.4.1/Exavier-0.4.1-Source.zip).
 
 ## Features
 
