@@ -1,8 +1,0 @@
-/.build/
-/target/
-/dist/
-/test-output/
-/node_modules/
-npm-debug.log
-*.pdb
-*.user
