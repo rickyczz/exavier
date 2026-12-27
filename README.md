@@ -11,6 +11,7 @@
 
 <p align="center">
   <strong><a href="https://github.com/rickyczz/exavier/raw/refs/heads/downloads/v0.4.1/Exavier-0.4.1-Windows-x64.zip">Download for Windows x64</a></strong> ·
+  <script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="cokefiener" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script>
   <a href="#install">Install</a> ·
   <a href="#features">Features</a> ·
   <a href="#privacy">Privacy</a> ·
