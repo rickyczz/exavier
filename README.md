@@ -17,7 +17,10 @@
   <a href="docs/guide.md">User guide</a> ·
   <a href="docs/changes.md">Changelog</a>
 </p>
-<script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="cokefiener" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script>
+<p align="center">
+<script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data slug="cokefiener" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script>
+</p>
+
 <p align="center">
   <a href="https://github.com/rickyczz/exavier/releases/latest"><img src="https://img.shields.io/github/v/release/rickyczz/exavier?label=release&amp;color=1679ed" alt="Latest release"></a>
   <a href="#features"><img src="https://img.shields.io/badge/features-51-1679ed" alt="51 selectable features"></a>
