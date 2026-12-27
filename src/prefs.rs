@@ -9,7 +9,10 @@ use std::{
     fs,
     io::Write,
     path::{Path, PathBuf},
-    sync::LazyLock,
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        LazyLock,
+    },
 };
 
 pub const CATALOG: &str = include_str!("../ui/catalog.json");
@@ -619,18 +622,42 @@ pub fn load<T: serde::de::DeserializeOwned + Default>(file: &Path) -> Result<T> 
     serde_json::from_slice(&bytes).with_context(|| format!("Could not read {}", file.display()))
 }
 pub fn write_atomic(file: &Path, data: &[u8]) -> Result<()> {
-    let mut name = file.as_os_str().to_os_string();
-    name.push(format!(".{}.tmp", std::process::id()));
-    let scratch = PathBuf::from(name);
-    let mut f = fs::File::create(&scratch)?;
-    f.write_all(data)?;
-    f.sync_all()?;
-    drop(f);
-    if let Err(e) = fs::rename(&scratch, file) {
-        let _ = fs::remove_file(scratch);
-        return Err(e.into());
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    // Create only a new scratch file. Never truncate a pre-existing path.
+    struct Scratch(Option<PathBuf>);
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            if let Some(path) = self.0.take() {
+                let _ = fs::remove_file(path);
+            }
+        }
     }
-    Ok(())
+    for _ in 0..32 {
+        let mut name = file.as_os_str().to_os_string();
+        name.push(format!(
+            ".{}.{}.tmp",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let path = PathBuf::from(name);
+        let mut f = match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+        {
+            Ok(file) => file,
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.into()),
+        };
+        let mut scratch = Scratch(Some(path));
+        let written = f.write_all(data).and_then(|_| f.sync_all());
+        drop(f);
+        written?;
+        fs::rename(scratch.0.as_ref().unwrap(), file)?;
+        scratch.0 = None;
+        return Ok(());
+    }
+    bail!("Cannot create a new temporary file.")
 }
 pub fn save<T: Serialize>(file: &Path, data: &T) -> Result<()> {
     write_atomic(file, &serde_json::to_vec(data)?)
@@ -638,6 +665,23 @@ pub fn save<T: Serialize>(file: &Path, data: &T) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn atomic_write_does_not_truncate_existing_legacy_scratch() {
+        let dir =
+            std::env::temp_dir().join(format!("exavier-atomic-fixture-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let file = dir.join("sample.json");
+        let mut scratch = file.as_os_str().to_os_string();
+        scratch.push(format!(".{}.tmp", std::process::id()));
+        let scratch = std::path::PathBuf::from(scratch);
+        std::fs::write(&scratch, b"existing sentinel").unwrap();
+        super::write_atomic(&file, b"new data").unwrap();
+        assert_eq!(std::fs::read(&file).unwrap(), b"new data");
+        assert_eq!(std::fs::read(&scratch).unwrap(), b"existing sentinel");
+        std::fs::remove_file(&file).unwrap();
+        std::fs::remove_file(&scratch).unwrap();
+        std::fs::remove_dir(&dir).unwrap();
+    }
     #[test]
     fn saved_layouts_do_not_reactivate_tools_or_copy_private_paths() {
         let mut p = super::Preferences::default()

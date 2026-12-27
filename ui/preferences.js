@@ -625,7 +625,7 @@ function settingsContent() {
       content = backupSettings();
       break;
     case 'about':
-      content = `<div class="card stack empty"><div class="wordmark" style="width:60px">${MARK}</div><h1>Exavier</h1><div class="muted">Windows · v${esc(S.version || '0.4.1')}</div><p class="hint">An independent Rust port of Vorssaint utilities, with a Windows tray panel and desktop island.</p></div>
+      content = `<div class="card stack empty"><div class="wordmark" style="width:60px">${MARK}</div><h1>Exavier</h1><div class="muted">Windows · v${esc((S.version || '1.0.0').replace(/^(\d+\.\d+)\.0$/, '$1'))}</div><p class="hint">An independent Rust port of Vorssaint utilities, with a Windows tray panel and desktop island.</p></div>
       ${section(
         'Open source',
         list(

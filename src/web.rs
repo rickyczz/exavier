@@ -27,6 +27,27 @@ use windows::{
     },
 };
 
+fn allow_local_navigation(first: bool, uri: &str) -> bool {
+    first && uri == "about:blank"
+}
+
+#[cfg(test)]
+mod navigation_tests {
+    #[test]
+    fn allows_only_initial_local_document() {
+        assert!(super::allow_local_navigation(true, "about:blank"));
+        assert!(!super::allow_local_navigation(
+            true,
+            "https://example.invalid"
+        ));
+        assert!(!super::allow_local_navigation(false, "about:blank"));
+        assert!(!super::allow_local_navigation(
+            false,
+            "https://example.invalid"
+        ));
+    }
+}
+
 fn background(kind: Kind, p: &Preferences) -> COREWEBVIEW2_COLOR {
     let [r, g, b] = match kind {
         Kind::Island => p.solid_rgb(true).unwrap_or([0; 3]),
@@ -178,7 +199,10 @@ impl Surface {
         web.add_NavigationStarting(
             &NavigationStartingEventHandler::create(Box::new(move |_, args| {
                 if let Some(args) = args {
-                    if !first.replace(false) {
+                    let mut uri = PWSTR::null();
+                    args.Uri(&mut uri)?;
+                    let uri = CoTaskMemPWSTR::from(uri).to_string();
+                    if !allow_local_navigation(first.replace(false), &uri) {
                         args.SetCancel(true)?;
                     }
                 }

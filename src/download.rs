@@ -79,7 +79,7 @@ struct Request {
 fn request(host: &str, path: &str, calendar: bool) -> Result<Request> {
     unsafe {
         let session = Http::new(WinHttpOpen(
-            w!("Exavier/0.4"),
+            &HSTRING::from(concat!("Exavier/", env!("CARGO_PKG_VERSION"))),
             WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
             PCWSTR::null(),
             PCWSTR::null(),

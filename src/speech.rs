@@ -8,8 +8,9 @@ use serde_json::{json, Value};
 use std::{
     ffi::{c_char, c_void, CStr, CString},
     fs,
-    io::{self, Cursor},
+    io::{self, Cursor, Read},
     mem::size_of,
+    os::windows::fs::{MetadataExt, OpenOptionsExt},
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicBool, Ordering},
@@ -62,16 +63,33 @@ pub fn info(dir: &Path) -> Value {
         && BINARIES.iter().all(|(name, _)| path.join(name).is_file());
     json!({"installed":installed,"bytes":TOTAL})
 }
-fn check_binaries(path: &Path) -> Result<()> {
+fn check_binaries(path: &Path) -> Result<Vec<fs::File>> {
+    let mut verified_files = Vec::with_capacity(BINARIES.len());
     for (name, hash) in BINARIES {
         let p = path.join(name);
+        let meta = p.symlink_metadata()?;
         ensure!(
-            p.metadata()?.len() <= 30_000_000,
+            meta.is_file() && meta.file_attributes() & 0x400 == 0 && meta.len() <= 30_000_000,
             "Unexpected speech runtime."
         );
-        verify(&fs::read(&p)?, hash)?;
+        // Reject reparse points and hold read-only sharing until loading completes.
+        let mut file = fs::OpenOptions::new()
+            .read(true)
+            .share_mode(1)
+            .custom_flags(0x00200000)
+            .open(&p)?;
+        let meta = file.metadata()?;
+        ensure!(
+            meta.is_file() && meta.file_attributes() & 0x400 == 0 && meta.len() <= 30_000_000,
+            "Unexpected speech runtime."
+        );
+        let mut bytes = Vec::with_capacity(meta.len() as usize);
+        (&mut file).take(30_000_001).read_to_end(&mut bytes)?;
+        ensure!(bytes.len() <= 30_000_000, "Unexpected speech runtime.");
+        verify(&bytes, hash)?;
+        verified_files.push(file);
     }
-    Ok(())
+    Ok(verified_files)
 }
 fn remove_owned(dir: &Path, name: &str) -> Result<()> {
     ensure!(
@@ -96,6 +114,7 @@ pub fn remove(dir: &Path) -> Result<()> {
 }
 fn unpack(data: Vec<u8>, stage: &Path, runtime: bool, cancel: &AtomicBool) -> Result<()> {
     let mut zip = zip::ZipArchive::new(Cursor::new(data))?;
+    zip.validate_header_consistency()?;
     let mut limit = 130_000_000u64;
     for i in 0..zip.len() {
         running(cancel)?;
@@ -216,7 +235,7 @@ impl Recognizer {
     fn load(dir: &Path) -> Result<Self> {
         unsafe {
             let base = dir.join(SPEECH);
-            check_binaries(&base)
+            let verified_files = check_binaries(&base)
                 .context("Word tracking is missing or damaged. Reinstall the model.")?;
             let dll = base.join("libvosk.dll");
             let module = Module(LoadLibraryExW(
@@ -224,6 +243,7 @@ impl Recognizer {
                 None,
                 LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32,
             )?);
+            drop(verified_files);
             macro_rules! api {
                 ($name:literal,$ty:ty) => {{
                     let f = GetProcAddress(module.0, PCSTR(concat!($name, "\0").as_ptr()))

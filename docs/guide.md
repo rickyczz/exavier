@@ -1,11 +1,11 @@
 # Exavier user guide
 
-[Overview](../README.md) · [Download for Windows](https://github.com/rickyczz/exavier/releases/latest) · [Shortcuts](#shortcuts) · [Privacy and recovery](#privacy-and-recovery)
+[Overview](../README.md) · v1.0 source candidate (not released) · [Shortcuts](#shortcuts) · [Privacy and recovery](#privacy-and-recovery)
 
 ## Start here
 
-1. Quit any running copy of Exavier. Extract the entire `Exavier-0.4.1-Windows-x64.zip` archive to a folder you plan to keep.
-2. Run `Exavier.exe` next to `WebView2Loader.dll`. The build is unsigned. It uses the Microsoft [Evergreen WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). No administrator privileges, Rust installation or local server are required to run it.
+1. This is an unreleased v1.0 source candidate. Do not install until release security checks have passed.
+2. After a release is verified, run `Exavier.exe` next to `WebView2Loader.dll`. Only use the approved release. It uses the Microsoft [Evergreen WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). No administrator privileges, Rust installation or local server are required to run it.
 3. The 316 px panel opens with **Keep awake**, **Sound**, **System** and **Network**. Open **Settings → Features** to add or uninstall tools, including the defaults. Bundled tools work offline. **Settings → Downloads** manages the optional video encoder and English word tracker.
 4. Use **Settings → General** to select a light, dark, system or solid background. The app and island each have their own color picker. **Panel layout** lets you move or hide tabs, adjust panel size, change the opening view and save up to eight named layouts.
 5. Drag the header to move the panel. Click outside or use the close button to minimize it into a small island at the top of the screen. Select the Exavier logo on the island to restore the panel. Pin the panel to keep it open when switching apps.
@@ -107,4 +107,4 @@ To remove Exavier, disable launch at sign-in, quit it, and remove the extracted 
 
 The same executable accepts `--panel`, `--settings`, `--sound`, `--ai`, `--quick`, `--command`, `--reader` and `--quit`. These route to the running instance when present. `--reader` opens the script editor. `--ai` opens the consent page until AI access is enabled.
 
-See [PORT.md](../PORT.md) for the feature map, Windows differences and build instructions. The corresponding source is in `Exavier-0.4.1-Source.zip`. Keep it with the binary when sharing this release. See [LICENSE](../LICENSE) and [THIRD_PARTY.md](../THIRD_PARTY.md).
+See [PORT.md](../PORT.md) for the feature map, Windows differences and build instructions. The proposed source archive would be `Exavier-1.0.0-Source.zip` once verification is complete. Keep it with the binary when sharing this release. See [LICENSE](../LICENSE) and [THIRD_PARTY.md](../THIRD_PARTY.md).
