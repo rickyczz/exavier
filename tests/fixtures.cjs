@@ -33,7 +33,7 @@ const html = read('ui/index.html')
 const fixture = {
   prefs: P,
   kind: 'panel',
-  version: '0.4.1',
+  version: '1.0.0',
   stats: {
     cores: 12,
     threads: 20,

@@ -11,7 +11,10 @@ use sha2::{Digest, Sha256};
 use std::{
     fs,
     io::{self, BufRead, BufReader, Cursor, Read, Write},
-    os::windows::{fs::OpenOptionsExt, process::CommandExt},
+    os::windows::{
+        fs::{MetadataExt, OpenOptionsExt},
+        process::CommandExt,
+    },
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::{
@@ -61,6 +64,7 @@ fn install(dir: &Path, bytes: Vec<u8>, stop: &AtomicBool) -> Result<()> {
     running(stop)?;
     verify(&bytes, HASH)?;
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes))?;
+    archive.validate_header_consistency()?;
     let mut source = archive.by_name(MEMBER)?;
     ensure!(
         source.size() == SIZE && !source.is_symlink(),
@@ -102,13 +106,23 @@ fn verified(dir: &Path) -> Result<fs::File> {
     let exe = dir.join(ENGINE);
     ensure!(
         exe.symlink_metadata()
-            .is_ok_and(|m| m.is_file() && m.len() == SIZE),
+            .is_ok_and(|m| m.is_file() && m.file_attributes() & 0x400 == 0 && m.len() == SIZE),
         "Download the video converter first."
     );
     // Hold a sharing restriction until the process starts.
-    let mut file = fs::OpenOptions::new().read(true).share_mode(1).open(exe)?;
+    let mut file = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(1)
+        .custom_flags(0x00200000)
+        .open(exe)?;
+    let meta = file.metadata()?;
+    ensure!(
+        meta.is_file() && meta.file_attributes() & 0x400 == 0 && meta.len() == SIZE,
+        "Unexpected encoder file."
+    );
     let mut digest = Sha256::new();
-    io::copy(&mut file, &mut digest)?;
+    let copied = io::copy(&mut (&mut file).take(SIZE + 1), &mut digest)?;
+    ensure!(copied == SIZE, "Unexpected encoder size.");
     ensure!(
         format!("{:x}", digest.finalize()) == BIN_HASH,
         "Remove the changed encoder and download it again."

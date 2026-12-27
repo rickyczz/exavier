@@ -3,9 +3,11 @@
 param([switch]$Offline, [switch]$SkipBuild, [switch]$Verify, [string]$OutputRoot = 'dist')
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'env.ps1')
+if ($SkipBuild) { throw 'Packaging requires a fresh locked build. Omit -SkipBuild.' }
+$previousTarget = $env:CARGO_TARGET_DIR
+$env:CARGO_TARGET_DIR = Join-Path $deps ("package-target-" + [guid]::NewGuid().ToString('N'))
 Push-Location -LiteralPath $root
 try {
-    if (!$SkipBuild) { & (Join-Path $PSScriptRoot 'build.ps1') -Offline:$Offline }
     $flags = @('--locked')
     if ($Offline) { $flags += '--offline' }
     $json = & cargo metadata --format-version 1 --filter-platform x86_64-pc-windows-gnu @flags
@@ -15,6 +17,8 @@ try {
     $release = Join-Path $map.target_directory 'release'
     $dist = Join-Path $OutputRoot $version
     $dist = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($dist)
+    if (Test-Path -LiteralPath $dist) { throw 'Version output directory already exists. Use a new version or staging root, never overwrite a published build.' }
+    & (Join-Path $PSScriptRoot 'build.ps1') -Offline:$Offline
     $app = Join-Path $dist 'Exavier'
     $product = "Exavier-$version"
     [void][IO.Directory]::CreateDirectory($app)
@@ -76,4 +80,4 @@ try {
             if ($LASTEXITCODE -ne 0) { throw 'Packaged app verification failed.' }
         } finally { $env:EXAVIER_TEST_EXE = $prev }
     }
-} finally { Pop-Location }
+} finally { $env:CARGO_TARGET_DIR = $previousTarget; Pop-Location }

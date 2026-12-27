@@ -554,7 +554,7 @@ fn open_code(path: &Path) -> rusqlite::Result<Session> {
     {
         let mut groups = HashMap::<String, usize>::new();
         let columns = db.prepare(&format!("SELECT * FROM {table} LIMIT 0"))?;
-        let conversation = if columns.column_names().contains(&"session_id") {
+        let conversation = if columns.column_names().any(|name| name == "session_id") {
             "coalesce(session_id, json_extract(data,'$.sessionID'))"
         } else {
             "json_extract(data,'$.sessionID')"
@@ -1262,6 +1262,38 @@ mod tests {
             assert_eq!(v["today"]["cache"], 80);
             fs::remove_file(p).unwrap();
         }
+    }
+    #[test]
+    fn opencode_session_id_column_and_json_fallback() {
+        let path = env::temp_dir().join(format!(
+            "exavier-session-id-fixture-{}.db",
+            std::process::id()
+        ));
+        let db = Connection::open(&path).unwrap();
+        db.execute_batch(
+            "CREATE TABLE message(id TEXT,session_id TEXT,time_updated INTEGER,data TEXT)",
+        )
+        .unwrap();
+        for (id, session) in [
+            ("a", Some("column-demo")),
+            ("b", Some("column-demo")),
+            ("c", None),
+        ] {
+            let data = json!({"role":"assistant","sessionID":"fallback-demo","tokens":{"input":10,"output":2}});
+            db.execute(
+                "INSERT INTO message VALUES (?1,?2,?3,?4)",
+                rusqlite::params![id, session, now() * 1000, data.to_string()],
+            )
+            .unwrap();
+        }
+        drop(db);
+        let before = fs::read(&path).unwrap();
+        let session = open_code(&path).unwrap();
+        assert_eq!(session.events["a"].db_group, session.events["b"].db_group);
+        assert_ne!(session.events["b"].db_group, session.events["c"].db_group);
+        assert_eq!(session.events["c"].tokens.output, 2);
+        assert_eq!(fs::read(&path).unwrap(), before);
+        fs::remove_file(path).unwrap();
     }
     #[test]
     fn custom_sources_are_local_and_redacted() {

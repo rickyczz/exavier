@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/rickyczz/exavier/raw/refs/heads/downloads/v0.4.1/Exavier-0.4.1-Windows-x64.zip">Download for Windows x64</a></strong> ·
+  <strong>v1.0 source candidate (release verification pending)</strong> ·
   <a href="#install">Install</a> ·
   <a href="#features">Features</a> ·
   <a href="#privacy">Privacy</a> ·
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rickyczz/exavier/releases/latest"><img src="https://img.shields.io/github/v/release/rickyczz/exavier?label=release&amp;color=1679ed" alt="Latest release"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/source%20review-v1.0%20candidate-orange" alt="v1.0 source review candidate"></a>
   <a href="#features"><img src="https://img.shields.io/badge/features-51-1679ed" alt="51 selectable features"></a>
   <a href="#install"><img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-1679ed" alt="Windows 10 and 11 x64"></a>
   <a href="PORT.md#build-on-windows-x64"><img src="https://img.shields.io/badge/built%20with-Rust-353b45" alt="Built with Rust"></a>
@@ -54,11 +54,9 @@ Drag the island to any display or pick an anchor in **Settings → Dynamic Islan
 
 ## Install
 
-1. Download the **[Windows x64 ZIP](https://github.com/rickyczz/exavier/raw/refs/heads/downloads/v0.4.1/Exavier-0.4.1-Windows-x64.zip)**. Quit any running copy of Exavier.
-2. Extract the whole folder and run `Exavier.exe`. Keep `WebView2Loader.dll` beside it.
-3. Press `Ctrl` + `Alt` + `Space` to open the panel. To start it with Windows, turn on **Settings → General → Launch at sign-in**.
+v1.0.0 is an unreleased source-review candidate. Do not download or run the earlier 0.4.1 Windows ZIP while its Microsoft Defender detection is unresolved. Keep Defender enabled. No candidate binaries have been produced for distribution.
 
-Exavier runs on Windows 10 and 11 x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The portable build is unsigned. The [release page](https://github.com/rickyczz/exavier/releases/tag/v0.4.1) links to the [SHA-256 checksums](https://github.com/rickyczz/exavier/raw/refs/heads/downloads/v0.4.1/SHA256SUMS.txt) and [matching source ZIP](https://github.com/rickyczz/exavier/raw/refs/heads/downloads/v0.4.1/Exavier-0.4.1-Source.zip).
+When a reviewed build is available, it will require the Microsoft Edge WebView2 Runtime and retain its matching source archive, version and SHA-256 manifest.
 
 ## Features
 

@@ -69,6 +69,12 @@ Install current stable Rust for Windows x64 and the Visual Studio C++ build tool
 
 The build script uses your installed toolchain. For the optional local GNU setup, use a Rust GNU installation in `.build\cargo` and `.build\rustup`, and extract LLVM-MinGW as `.build\llvm-mingw-20261215-ucrt-x86_64`. The helper configures Clang and links the GNU support libraries for that environment. The toolchain directories are excluded from the source archive. Use `-Offline` after dependencies are cached.
 
+### Release integrity
+
+The v1.0 source candidate is not a downloadable release. The 0.4.1 Defender detection requires vendor review; do not restore, run or redistribute flagged packages and do not weaken antivirus settings. Before preparing a new release, use a clean review-approved commit and a verified Rust/LLVM toolchain, record exact versions and source commit, audit the locked dependency tree, compile and exercise the reviewed candidate in an isolated environment with Defender enabled, and generate matching checksums and license notices. Scan the exact final artifacts and obtain the independent detection review before publishing. Use versioned immutable release assets where available; do not use the mutable downloads branch for new binaries. Authenticode signing establishes publisher identity, not absence of malware.
+
+Packaging now requires a fresh locked target and rejects an existing version output directory, including attempts to skip the build. Keep prior releases and their source/checksum evidence unchanged.
+
 Release builds remap the project, Cargo and user profile paths in Rust diagnostics. For a separate release folder, use `./scripts/package.ps1 -OutputRoot dist/public`. The versioned archives and `SHA256SUMS.txt` are written below that directory.
 
 Node.js is required only for packaging notices or running UI development tests. The UI ships prebuilt. To regenerate optional icon assets, install Sharp 0.35.6 for Node and unpack lucide-static 1.96.0 under `.build\lucide\package` before running `node scripts/assets.cjs`.
@@ -85,7 +91,7 @@ Keep other Exavier instances closed for the package test. It runs the extracted 
 ## Extended tests
 
 - `cargo test --locked --lib live_public_google -- --ignored --nocapture` makes one anonymous HTTPS request to Google's public US holiday calendar. All other calendar tests use synthetic data.
-- `scripts\test-ui.ps1 -Offline -Full` exercises the full layout and interaction matrix, including the compact panel, live width preview, calendar and file conversions. Packaging produces the portable Windows and matching source archives in `dist\0.4.1`.
+- `scripts\test-ui.ps1 -Offline -Full` exercises the full layout and interaction matrix, including the compact panel, live width preview, calendar and file conversions. Packaging produces the portable Windows and matching source archives in `dist\1.0.0`.
 
 - With a local Playwright installation and Microsoft Edge, run `.\scripts\test-ui.ps1 -Full`. These tests use synthetic data and an offline browser profile. PNGs are written to `test-output`.
 - Run `cargo test --test desktop exercise_snap_and_restore -- --ignored --nocapture` on an interactive desktop to exercise all 21 layouts, undo, live preview placement, focus and dismissal against a disposable app window.

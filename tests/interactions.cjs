@@ -65,6 +65,8 @@ const { chromium, assert, html, fixture, P, path, out } = require('./fixtures.cj
     const ui = async (key) => page.evaluate((k) => ui[k], key);
     const all = await page.evaluate(() => defs.map((f) => f.id));
     assert.equal((await last('ready')).type, 'ready');
+    await init('settings', 'about', 875, 690);
+    assert.equal(await page.getByText('Windows · v1.0', { exact: true }).count(), 1);
     await init('settings', 'features', 875, 690);
     await click('install', 'scrollSpeed');
     assert.ok((await state('installed')).includes('scrollSpeed'));

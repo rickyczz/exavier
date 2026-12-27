@@ -1,6 +1,6 @@
 # Credits and notices
 
-Exavier 0.4.1 for Windows is an independent adaptation. It is distributed under the GNU General Public License, version 3 or later. See [LICENSE](LICENSE) for the full license and warranty disclaimer. The corresponding source archive includes the Rust application, embedded interface, tests, scripts and Cargo lockfile.
+Exavier for Windows is an independent adaptation. This v1.0.0 source candidate has not been released. It is distributed under the GNU General Public License, version 3 or later. See [LICENSE](LICENSE) for the full license and warranty disclaimer. The corresponding source archive includes the Rust application, embedded interface, tests, scripts and Cargo lockfile.
 
 - [Vorssaint Utils](https://github.com/vorssaint/vorssaint-utils/tree/21781eed37f3344795974cf7c8a3cfc9eccc7e5a) © 2026 Vorssaint, GPL-3.0-or-later. The feature catalog, availability model, panel sections, layout proportions, island workflows and local agent readers informed this Windows implementation. On 26 December 2026 the Exavier contributors adapted those structures to Rust, Win32, Windows Runtime and an embedded web interface. The original project maintains its own [trademark policy](licenses/Vorssaint-Trademarks.md).
 - Exavier Teleprompter (source revision `83c02bd9a70f561608ca0a57a93309c067f94454`) and the earlier Windows preview established the name and prompting workflow. The Windows voice and word tracking code uses WinMM and an optional Vosk module.
